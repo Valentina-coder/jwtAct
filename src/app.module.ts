@@ -17,9 +17,9 @@ import { ProductosModule } from './productos/productos.module';
       port: Number(process.env.DB_PORT),
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
-      //database: process.env.DB_NAME,
+      database: process.env.DB_NAME,
       autoLoadEntities: true,
-      synchronize: false, // cambia a true solo en desarrollo si quieres que cree/actualice tablas automáticamente
+      synchronize: true, // cambia a true solo en desarrollo si quieres que cree/actualice tablas automáticamente
     }),
 
     ProductosModule,
