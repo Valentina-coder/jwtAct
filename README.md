@@ -1,98 +1,333 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+### Objetivo
+Guía paso a paso (lista de instrucciones) para recrear y ejecutar este proyecto NestJS completo con todas sus funcionalidades y tests, más un documento listo para copiar/pegar.
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+---
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+### 1) Prerrequisitos
+- Node.js 18+ (recomendado LTS) y npm 9+.
+- MySQL en tu máquina. El proyecto está pensado para XAMPP usando el puerto 3307, pero puedes usar 3306 u otro.
+- Opcional: Postman o cURL para probar la API; navegador para Swagger.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
+### 2) Clonar el proyecto y entrar al directorio
 ```bash
-$ npm install
+# Clona tu repo (ajusta la URL si es diferente)
+git clone <URL_DEL_REPOSITORIO>
+cd api_productos
 ```
 
-## Compile and run the project
+---
 
+### 3) Instalar dependencias
 ```bash
-# development
-$ npm run start
+npm install
+```
+Esto instalará NestJS, TypeORM, class-validator, Jest, etc.
 
-# watch mode
-$ npm run start:dev
+---
 
-# production mode
-$ npm run start:prod
+### 4) Configurar variables de entorno (.env)
+1. Crea un archivo `.env` en la raíz del proyecto (si no existe) con contenido como:
+```ini
+# Tipo de base de datos
+DB_TYPE=mysql
+
+# Host y puerto de MySQL
+DB_HOST=127.0.0.1
+DB_PORT=3307  # usa 3306 si tu MySQL corre en el puerto por defecto
+
+# Credenciales
+DB_USERNAME=root
+DB_PASSWORD=
+
+# Base de datos a usar
+DB_NAME=test
+
+# (Opcional) URL de conexión
+DATABASE_URL=mysql://root:@127.0.0.1:3307/api_productos
+
+# Entorno de ejecución
+NODE_ENV=development
+```
+2. Ajusta `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` según tu instalación local.
+3. Si usas XAMPP por defecto: usuario `root` sin contraseña, puerto 3306 o 3307, y puedes crear una DB `test` o el nombre que prefieras.
+
+El proyecto usa `ConfigModule.forRoot({ isGlobal: true })` y `TypeOrmModule.forRoot({ ... })`, por lo que estas variables en `.env` son leídas automáticamente.
+
+---
+
+### 5) Crear la base de datos en MySQL
+Crea la base de datos indicada en `DB_NAME` (por defecto `test`). Por ejemplo, desde consola:
+```sql
+CREATE DATABASE IF NOT EXISTS test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+Nota: TypeORM está configurado con `synchronize: true` en desarrollo, por lo que las tablas se crearán/actualizarán automáticamente a partir de las entidades.
+
+---
+
+### 6) Conocer la arquitectura (resumen)
+- Bootstrap: `src/main.ts` define prefijo global `api/v1`, validación global con `ValidationPipe`, y Swagger en `/docs`.
+- Módulos:
+    - `AppModule` configura `ConfigModule` y `TypeOrmModule` (MySQL) y registra `ProductosModule`.
+    - `ProductosModule` expone `ProductosController` y `ProductosService`, con la entidad `Producto`.
+- Entidad principal: `src/productos/entities/producto.entity.ts` con columnas típicas (nombre, descripcion, precio, stock, categoria, activo, createdAt, updatedAt, deletedAt [soft delete]).
+- DTOs: `CreateProductoDto` y `UpdateProductoDto` con validaciones `class-validator`.
+- Tests: unitarios y e2e con Jest/Supertest.
+
+---
+
+### 7) Ejecutar la aplicación
+- Desarrollo (watch):
+```bash
+npm run start:dev
+```
+- Desarrollo simple:
+```bash
+npm run start
+```
+- Producción (compilado a dist):
+```bash
+npm run build
+npm run start:prod
+```
+- Puerto por defecto: `3000` (configurable con variable de entorno `PORT`).
+- URLs importantes:
+    - App: `http://localhost:3000`
+    - Prefijo global: `http://localhost:3000/api/v1`
+    - Swagger UI: `http://localhost:3000/docs`
+
+Verás en consola algo como:
+```
+Aplicación corriendo en: http://localhost:3000
+Swagger UI:           http://localhost:3000/docs
 ```
 
-## Run tests
+---
 
+### 8) Endpoints disponibles (Productos)
+Base: `http://localhost:3000/api/v1/productos`
+
+Campos del producto (DTO):
+- `nombre`: string, requerido, max 100.
+- `descripcion`: string, opcional.
+- `precio`: number, requerido, >= 0.
+- `stock`: number, opcional, >= 0.
+- `categoria`: string, opcional, max 50.
+- `activo`: boolean, opcional.
+
+Importante: La validación global está activa con `transform: true`, pero como los DTOs no usan `@Type(() => Number)`, envía números como números en JSON (no como strings) para evitar errores de validación de `IsNumber`.
+
+- Crear producto (POST `/api/v1/productos`)
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+curl -X POST http://localhost:3000/api/v1/productos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Teclado mecánico",
+    "descripcion": "Switches azules",
+    "precio": 65.99,
+    "stock": 10,
+    "categoria": "perifericos",
+    "activo": true
+  }'
+```
+Respuesta 201 (ejemplo):
+```json
+{
+  "id": 1,
+  "nombre": "Teclado mecánico",
+  "descripcion": "Switches azules",
+  "precio": 65.99,
+  "stock": 10,
+  "categoria": "perifericos",
+  "activo": true,
+  "createdAt": "2025-10-27T00:30:00.000Z",
+  "updatedAt": "2025-10-27T00:30:00.000Z",
+  "deletedAt": null
+}
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+- Listar todos (GET `/api/v1/productos`)
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+curl http://localhost:3000/api/v1/productos
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- Obtener por id (GET `/api/v1/productos/:id`)
+```bash
+curl http://localhost:3000/api/v1/productos/1
+```
+Si no existe, devuelve 404 y mensaje `Producto con ID <id> no encontrado`.
 
-## Resources
+- Actualizar parcial (PATCH `/api/v1/productos/:id`)
+```bash
+curl -X PATCH http://localhost:3000/api/v1/productos/1 \
+  -H "Content-Type: application/json" \
+  -d '{ "precio": 59.99, "stock": 15 }'
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+- Borrar (soft delete) (DELETE `/api/v1/productos/:id`)
+```bash
+curl -X DELETE http://localhost:3000/api/v1/productos/1 -i
+```
+Respuesta esperada: `204 No Content`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Sugerencia: También puedes probar todos los endpoints desde Swagger UI (`/docs`) con schemas generados automáticamente por Nest/Swagger.
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### 9) Tests: ejecutar y comprender
+Scripts disponibles en `package.json`:
+- Unit tests:
+```bash
+npm run test
+```
+- Unit tests en watch:
+```bash
+npm run test:watch
+```
+- Cobertura:
+```bash
+npm run test:cov
+```
+- E2E tests:
+```bash
+npm run test:e2e
+```
 
-## Stay in touch
+Detalles:
+- Config Jest unit: en `package.json` (rootDir `src`, `testRegex: .*\.spec\.ts$`).
+- Config Jest e2e: `test/jest-e2e.json` (testRegex `.e2e-spec.ts$`).
+- E2E incluido: `test/app.e2e-spec.ts` solo prueba el endpoint raíz `GET /api/v1` que responde "Hello World!" usando `AppController` y `AppService` (no levanta DB en e2e). No hay e2e sobre productos; puedes agregarlos si lo deseas.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+---
 
-## License
+### 10) Datos técnicos clave del código
+- `src/app.module.ts`:
+    - `ConfigModule.forRoot({ isGlobal: true })`.
+    - `TypeOrmModule.forRoot({ type: 'mysql', host, port, username, password, database, autoLoadEntities: true, synchronize: true })`.
+    - Importa `ProductosModule`.
+- `src/main.ts`:
+    - Prefijo global `api/v1`.
+    - `ValidationPipe` global con `whitelist`, `forbidNonWhitelisted`, `transform`.
+    - Swagger en ruta `/docs` con título "API Productos".
+- `src/productos/entities/producto.entity.ts`:
+    - Tabla `productos` con columnas `id`, `nombre`, `descripcion`, `precio (decimal)`, `stock`, `categoria`, `activo`, timestamps y `deletedAt` para soft delete.
+- `src/productos/productos.service.ts`:
+    - CRUD usando `Repository<Producto>`: `create`, `findAll`, `findOne`, `update`, `remove` (softDelete).
+- `src/productos/productos.controller.ts`:
+    - Rutas REST: POST, GET (lista), GET/:id, PATCH/:id, DELETE/:id. Respuestas: 201 para create, 204 para delete.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+### 11) Cómo recrear el proyecto desde cero (si quisieras re-generarlo con Nest CLI)
+Si quisieras iniciar un proyecto nuevo con la misma estructura, puedes:
+```bash
+# 1. Crear app Nest
+npm i -g @nestjs/cli
+nest new api_productos
+cd api_productos
+
+# 2. Instalar dependencias adicionales
+npm i @nestjs/config @nestjs/typeorm typeorm mysql2 @nestjs/swagger swagger-ui-express class-validator class-transformer
+npm i -D @nestjs/testing supertest ts-jest @types/supertest
+
+# 3. Crear módulo de productos
+nest g resource productos --no-spec  # o con spec si quieres tests
+
+# 4. Añadir entity Producto y DTOs siguiendo el código del repo actual
+# 5. Configurar TypeORM y ConfigModule en AppModule
+# 6. Añadir ValidationPipe global y Swagger en main.ts
+# 7. Crear .env y configurar DB
+# 8. Ejecutar y probar como en los pasos anteriores
+```
+
+---
+
+### 12) Problemas comunes y solución
+- No conecta a MySQL:
+    - Verifica host/puerto/credenciales en `.env`.
+    - Asegúrate de que el servicio MySQL esté iniciado.
+    - En XAMPP, revisa si el puerto es 3306 o 3307.
+- Error de autenticación (`ER_NOT_SUPPORTED_AUTH_MODE`):
+    - Ajusta el método de autenticación del usuario MySQL o actualiza MySQL/driver.
+- Validación de tipos (400 Bad Request):
+    - Envía números como números (no strings) para `precio` y `stock`.
+    - No envíes propiedades no definidas en los DTOs (por `whitelist`/`forbidNonWhitelisted`).
+- `synchronize: true` en producción:
+    - Usa `synchronize: false` en producción y migra con TypeORM migrations (no configuradas en este proyecto por ahora).
+
+---
+
+### 13) Checklist rápido (TL;DR)
+1. `npm install`
+2. Crear `.env` con tu configuración MySQL
+3. Crear DB `test` (o la que definas en `DB_NAME`)
+4. `npm run start:dev`
+5. Probar en `http://localhost:3000/docs` y con cURL
+6. Correr tests: `npm run test` y `npm run test:e2e`
+
+---
+
+### 14) Documento listo para copiar (README sugerido)
+
+```markdown
+### API Productos — Guía de instalación y uso
+
+#### Prerrequisitos
+- Node 18+ y npm 9+
+- MySQL (XAMPP u otro)
+
+#### Instalación
+```bash
+npm install
+```
+
+#### Configuración de entorno
+Crea `.env`:
+```ini
+DB_TYPE=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_USERNAME=root
+DB_PASSWORD=
+DB_NAME=test
+NODE_ENV=development
+```
+Crea la base de datos:
+```sql
+CREATE DATABASE IF NOT EXISTS test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+#### Ejecutar
+```bash
+npm run start:dev
+```
+- Base: `http://localhost:3000`
+- API: `http://localhost:3000/api/v1`
+- Swagger: `http://localhost:3000/docs`
+
+#### Endpoints principales
+- POST `/api/v1/productos`
+- GET `/api/v1/productos`
+- GET `/api/v1/productos/:id`
+- PATCH `/api/v1/productos/:id`
+- DELETE `/api/v1/productos/:id`
+
+Ejemplo creación:
+```bash
+curl -X POST http://localhost:3000/api/v1/productos \
+  -H "Content-Type: application/json" \
+  -d '{ "nombre":"Ejemplo", "precio": 10.5 }'
+```
+
+#### Tests
+```bash
+npm run test       # unit
+npm run test:e2e   # e2e
+npm run test:cov   # cobertura
+```
+
+#### Notas
+- `synchronize: true` solo en desarrollo.
+- Envía números como números en JSON.
+```
