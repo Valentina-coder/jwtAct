@@ -15,9 +15,9 @@ import { UsersModule } from './users/users.module';
     // Conexión a MySQL usando TypeORM con parámetros desde el .env
     TypeOrmModule.forRoot({
       type: 'mysql',
-      host: process.env.DB_HOST,
-      port: Number(process.env.DB_PORT),
-      username: process.env.DB_USERNAME,
+      host: process.env.DB_HOST, 'localhost'
+      port: Number(process.env.DB_PORT) || 5432,
+      username: process.env.DB_USERNAME ||'mysql',
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
       autoLoadEntities: true,
